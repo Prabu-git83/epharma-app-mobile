@@ -4,11 +4,12 @@ import { useRouter } from 'expo-router'
 import { Picker } from '@react-native-picker/picker'
 import { supabase } from '@/lib/supabase/client'
 import { REGION_OPTIONS } from '@/lib/constants/regions'
+import { validateRegisterForm, hasErrors, type RegisterErrors } from '@/lib/utils/validation'
 
 export default function RegisterScreen() {
   const router = useRouter()
   const [loading, setLoading] = useState(false)
-  const [errors, setErrors] = useState<Record<string, string>>({})
+  const [errors, setErrors] = useState<RegisterErrors>({})
   const [form, setForm] = useState({ full_name: '', phone: '', region_code: '' })
 
   function set(field: string, value: string) {
@@ -17,10 +18,8 @@ export default function RegisterScreen() {
   }
 
   async function handleSubmit() {
-    const errs: Record<string, string> = {}
-    if (!form.full_name.trim()) errs.full_name = 'Full name is required'
-    if (!form.region_code) errs.region_code = 'Please select your region'
-    if (Object.keys(errs).length) { setErrors(errs); return }
+    const errs = validateRegisterForm(form)
+    if (hasErrors(errs)) { setErrors(errs); return }
 
     setLoading(true)
 
@@ -33,15 +32,22 @@ export default function RegisterScreen() {
       .eq('code', form.region_code)
       .single()
 
+    if (!region) {
+      setErrors({ region_code: 'Could not resolve region. Please try again.' })
+      setLoading(false)
+      return
+    }
+
+    // upsert (not update) guards against a missing profile row trapping the user
     const { error } = await supabase
       .from('profiles')
-      .update({
+      .upsert({
+        id: user.id,
         full_name: form.full_name.trim(),
         phone: form.phone.trim() || null,
-        region_id: region?.id,
-        preferred_currency: region?.currency_code,
+        region_id: region.id,
+        preferred_currency: region.currency_code,
       })
-      .eq('id', user.id)
 
     setLoading(false)
     if (error) { setErrors({ full_name: error.message }); return }
@@ -73,14 +79,16 @@ export default function RegisterScreen() {
         <View style={styles.fieldGroup}>
           <Text style={styles.label}>Phone number (optional)</Text>
           <TextInput
-            style={styles.input}
+            style={[styles.input, errors.phone ? styles.inputError : null]}
             placeholder="+1 555 000 0000"
             placeholderTextColor="#9CA3AF"
             value={form.phone}
             onChangeText={v => set('phone', v)}
             keyboardType="phone-pad"
           />
-          <Text style={styles.hint}>Used for order SMS updates</Text>
+          {errors.phone
+            ? <Text style={styles.errorText}>{errors.phone}</Text>
+            : <Text style={styles.hint}>Used for order SMS updates</Text>}
         </View>
 
         {/* Region */}

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { View, Text, TextInput, TouchableOpacity, ActivityIndicator, KeyboardAvoidingView, Platform, StyleSheet } from 'react-native'
 import { useRouter } from 'expo-router'
 import { supabase } from '@/lib/supabase/client'
+import { isValidEmail } from '@/lib/utils/validation'
 
 export default function LoginScreen() {
   const router = useRouter()
@@ -10,7 +11,7 @@ export default function LoginScreen() {
   const [error, setError] = useState('')
 
   async function handleSendOtp() {
-    if (!email.trim()) { setError('Please enter your email'); return }
+    if (!isValidEmail(email)) { setError('Please enter a valid email address'); return }
     setError('')
     setLoading(true)
 

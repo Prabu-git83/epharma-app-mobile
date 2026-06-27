@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { View, Text, TextInput, TouchableOpacity, ActivityIndicator, KeyboardAvoidingView, Platform, StyleSheet } from 'react-native'
 import { useRouter, useLocalSearchParams } from 'expo-router'
 import { supabase } from '@/lib/supabase/client'
+import { sanitizeOtp, isOtpComplete } from '@/lib/utils/validation'
 
 export default function VerifyScreen() {
   const router = useRouter()
@@ -15,10 +16,10 @@ export default function VerifyScreen() {
 
   useEffect(() => {
     if (!email) router.replace('/(auth)/login')
-  }, [email])
+  }, [email, router])
 
   async function handleVerify() {
-    if (token.length !== 6) { setError('Enter the 6-digit code'); return }
+    if (!isOtpComplete(token)) { setError('Enter the 6-digit code'); return }
     setError('')
     setLoading(true)
 
@@ -65,7 +66,7 @@ export default function VerifyScreen() {
           placeholder="000000"
           placeholderTextColor="#9CA3AF"
           value={token}
-          onChangeText={v => { setToken(v.replace(/\D/g, '').slice(0, 6)); setError('') }}
+          onChangeText={v => { setToken(sanitizeOtp(v)); setError('') }}
           keyboardType="number-pad"
           maxLength={6}
           autoFocus

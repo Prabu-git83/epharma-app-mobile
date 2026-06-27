@@ -1,4 +1,3 @@
-import { useEffect } from 'react'
 import { Stack } from 'expo-router'
 import { SessionContext, useSessionProvider } from '@/hooks/useSession'
 import { View, ActivityIndicator } from 'react-native'
