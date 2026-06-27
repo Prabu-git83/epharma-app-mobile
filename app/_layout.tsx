@@ -1,0 +1,29 @@
+import { useEffect } from 'react'
+import { Stack } from 'expo-router'
+import { SessionContext, useSessionProvider } from '@/hooks/useSession'
+import { View, ActivityIndicator } from 'react-native'
+
+export default function RootLayout() {
+  const sessionState = useSessionProvider()
+
+  if (sessionState.loading) {
+    return (
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F9FAFB' }}>
+        <ActivityIndicator size="large" color="#2563EB" />
+      </View>
+    )
+  }
+
+  return (
+    <SessionContext.Provider value={sessionState}>
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="(auth)" />
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="drug/[id]" options={{ headerShown: true, title: '' }} />
+        <Stack.Screen name="cart" options={{ headerShown: true, title: 'Cart' }} />
+        <Stack.Screen name="checkout" options={{ headerShown: true, title: 'Checkout' }} />
+        <Stack.Screen name="admin" />
+      </Stack>
+    </SessionContext.Provider>
+  )
+}
