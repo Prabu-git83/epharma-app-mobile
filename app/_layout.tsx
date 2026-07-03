@@ -1,3 +1,4 @@
+import '@/global.css'
 import { Stack } from 'expo-router'
 import { SessionContext, useSessionProvider } from '@/hooks/useSession'
 import { View, ActivityIndicator } from 'react-native'
