@@ -21,7 +21,7 @@ project built with Expo (React Native) and TypeScript.
 
 | Layer | Choice |
 |---|---|
-| Framework | Expo SDK 51 + Expo Router (file-based) |
+| Framework | Expo SDK 56 + Expo Router (file-based) |
 | Language | TypeScript (strict) |
 | Styling | NativeWind (Tailwind for React Native) |
 | Database | Supabase (direct client with RLS) |
