@@ -20,9 +20,6 @@ export default function RootLayout() {
         <Stack.Screen name="(auth)" />
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="drug/[id]" options={{ headerShown: true, title: '' }} />
-        <Stack.Screen name="cart" options={{ headerShown: true, title: 'Cart' }} />
-        <Stack.Screen name="checkout" options={{ headerShown: true, title: 'Checkout' }} />
-        <Stack.Screen name="admin" />
       </Stack>
     </SessionContext.Provider>
   )
