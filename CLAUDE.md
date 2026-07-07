@@ -147,9 +147,12 @@ Direct Supabase client (RLS-protected) for:
 - Order reads
 
 Next.js API routes (`EXPO_PUBLIC_API_URL/api/...`) for:
-- Prescription image upload (`POST /api/prescriptions/upload`)
 - Order creation (`POST /api/orders`)
 - Push notification registration
+
+Prescription image upload goes **directly to Supabase Storage** (private
+`prescriptions` bucket, per-user folder enforced by RLS) — not through the
+API — so it works before the web API is deployed (Stage 10).
 
 Typed fetch wrappers in `lib/api/` — never call `fetch` directly in components.
 

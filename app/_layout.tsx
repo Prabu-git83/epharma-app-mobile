@@ -20,6 +20,10 @@ export default function RootLayout() {
         <Stack.Screen name="(auth)" />
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="drug/[id]" options={{ headerShown: true, title: '' }} />
+        <Stack.Screen
+          name="prescriptions/upload"
+          options={{ headerShown: true, title: 'Upload prescription' }}
+        />
       </Stack>
     </SessionContext.Provider>
   )
