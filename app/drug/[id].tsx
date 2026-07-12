@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import { View, Text, ScrollView, ActivityIndicator, TouchableOpacity } from 'react-native'
-import { useLocalSearchParams, Stack } from 'expo-router'
+import { useLocalSearchParams, useRouter, Stack } from 'expo-router'
 import { supabase } from '@/lib/supabase/client'
 import { useRegion } from '@/hooks/useRegion'
+import { useCart } from '@/hooks/useCart'
 import { displayPrice } from '@/lib/utils/pricing'
 import type { Database } from '@/lib/types/database'
 
@@ -11,12 +12,16 @@ type RuleRow = Database['public']['Tables']['drug_region_rules']['Row']
 
 export default function DrugDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
+  const router = useRouter()
   const { region, regionCode, loading: regionLoading } = useRegion()
+  const { addItem } = useCart()
 
   const [drug, setDrug] = useState<DrugRow | null>(null)
   const [rule, setRule] = useState<RuleRow | null>(null)
   const [categoryName, setCategoryName] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
+  const [adding, setAdding] = useState(false)
+  const [added, setAdded] = useState(false)
 
   useEffect(() => {
     if (regionLoading || !region || !id) return
@@ -81,6 +86,13 @@ export default function DrugDetailScreen() {
 
   const available = !!rule?.is_available
 
+  async function handleAddToCart() {
+    setAdding(true)
+    await addItem(drug!.id)
+    setAdding(false)
+    setAdded(true)
+  }
+
   return (
     <ScrollView className="flex-1 bg-gray-50" contentContainerStyle={{ padding: 16 }}>
       <Stack.Screen options={{ title: drug.name }} />
@@ -121,14 +133,26 @@ export default function DrugDetailScreen() {
           </View>
         )}
 
-        <TouchableOpacity
-          disabled
-          className="mt-6 h-12 items-center justify-center rounded-lg bg-blue-600 opacity-50"
-        >
-          <Text className="text-sm font-semibold text-white">
-            {available ? 'Add to cart — coming soon' : 'Not available in your region'}
-          </Text>
-        </TouchableOpacity>
+        {added ? (
+          <View className="mt-6 flex-row items-center gap-3">
+            <View className="h-12 flex-1 items-center justify-center rounded-lg bg-gray-100">
+              <Text className="text-sm font-semibold text-gray-500">Added to cart</Text>
+            </View>
+            <TouchableOpacity onPress={() => router.push('/cart')}>
+              <Text className="text-sm font-medium text-blue-600">View cart →</Text>
+            </TouchableOpacity>
+          </View>
+        ) : (
+          <TouchableOpacity
+            disabled={!available || adding}
+            onPress={handleAddToCart}
+            className={`mt-6 h-12 items-center justify-center rounded-lg bg-blue-600 ${!available || adding ? 'opacity-50' : ''}`}
+          >
+            <Text className="text-sm font-semibold text-white">
+              {adding ? 'Adding…' : available ? 'Add to cart' : 'Not available in your region'}
+            </Text>
+          </TouchableOpacity>
+        )}
       </View>
     </ScrollView>
   )

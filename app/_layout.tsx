@@ -24,6 +24,9 @@ export default function RootLayout() {
           name="prescriptions/upload"
           options={{ headerShown: true, title: 'Upload prescription' }}
         />
+        <Stack.Screen name="cart" options={{ headerShown: true, title: 'Cart' }} />
+        <Stack.Screen name="checkout" options={{ headerShown: true, title: 'Checkout' }} />
+        <Stack.Screen name="orders/[id]" options={{ headerShown: true, title: 'Order details' }} />
       </Stack>
     </SessionContext.Provider>
   )
