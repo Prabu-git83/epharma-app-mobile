@@ -6,10 +6,8 @@ import { useSession } from '@/hooks/useSession'
 import { useRegion } from '@/hooks/useRegion'
 import { formatPrice } from '@/lib/utils/pricing'
 import { isValidRegionCode } from '@/lib/utils/validation'
-import type { Database } from '@/lib/types/database'
+import { ORDER_STATUS_LABEL, ORDER_STATUS_TONE_BG, ORDER_STATUS_TONE_FG, type OrderStatus } from '@/lib/constants/orderStatus'
 import type { RegionCode } from '@/lib/constants/regions'
-
-type OrderStatus = Database['public']['Tables']['orders']['Row']['status']
 
 interface OrderItem {
   id: string
@@ -18,31 +16,6 @@ interface OrderItem {
   regionCode: RegionCode
   placedAt: string
   itemCount: number
-}
-
-const STATUS_LABEL: Record<OrderStatus, string> = {
-  placed: 'Placed',
-  confirmed: 'Confirmed',
-  dispensed: 'Dispensed',
-  shipped: 'Shipped',
-  delivered: 'Delivered',
-  cancelled: 'Cancelled',
-}
-const TONE_BG: Record<OrderStatus, string> = {
-  placed: 'bg-blue-100',
-  confirmed: 'bg-blue-100',
-  dispensed: 'bg-amber-100',
-  shipped: 'bg-amber-100',
-  delivered: 'bg-green-100',
-  cancelled: 'bg-red-100',
-}
-const TONE_FG: Record<OrderStatus, string> = {
-  placed: 'text-blue-700',
-  confirmed: 'text-blue-700',
-  dispensed: 'text-amber-800',
-  shipped: 'text-amber-800',
-  delivered: 'text-green-700',
-  cancelled: 'text-red-700',
 }
 
 export default function OrdersScreen() {
@@ -137,9 +110,9 @@ export default function OrdersScreen() {
             className="flex-row items-center justify-between rounded-xl border border-gray-200 bg-white p-4"
           >
             <View>
-              <View className={`self-start rounded-full px-2 py-0.5 ${TONE_BG[item.status]}`}>
-                <Text className={`text-[11px] font-medium ${TONE_FG[item.status]}`}>
-                  {STATUS_LABEL[item.status]}
+              <View className={`self-start rounded-full px-2 py-0.5 ${ORDER_STATUS_TONE_BG[item.status]}`}>
+                <Text className={`text-[11px] font-medium ${ORDER_STATUS_TONE_FG[item.status]}`}>
+                  {ORDER_STATUS_LABEL[item.status]}
                 </Text>
               </View>
               <Text className="mt-1 text-xs text-gray-500">

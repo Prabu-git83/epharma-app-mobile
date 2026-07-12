@@ -1,10 +1,12 @@
 import '@/global.css'
 import { Stack } from 'expo-router'
 import { SessionContext, useSessionProvider } from '@/hooks/useSession'
+import { usePushRegistration } from '@/hooks/usePushRegistration'
 import { View, ActivityIndicator } from 'react-native'
 
 export default function RootLayout() {
   const sessionState = useSessionProvider()
+  usePushRegistration(sessionState.session)
 
   if (sessionState.loading) {
     return (

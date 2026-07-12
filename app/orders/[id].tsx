@@ -5,6 +5,8 @@ import { supabase } from '@/lib/supabase/client'
 import { useRegion } from '@/hooks/useRegion'
 import { formatPrice } from '@/lib/utils/pricing'
 import { isValidRegionCode } from '@/lib/utils/validation'
+import { ORDER_STATUS_LABEL, ORDER_STATUS_TONE_BG, ORDER_STATUS_TONE_FG } from '@/lib/constants/orderStatus'
+import { OrderTimeline, type OrderEvent } from '@/components/orders/OrderTimeline'
 import type { Database } from '@/lib/types/database'
 import type { RegionCode } from '@/lib/constants/regions'
 
@@ -19,31 +21,6 @@ interface OrderDetailItem {
   unitPriceLocal: number
 }
 
-const STATUS_LABEL: Record<OrderRow['status'], string> = {
-  placed: 'Placed',
-  confirmed: 'Confirmed',
-  dispensed: 'Dispensed',
-  shipped: 'Shipped',
-  delivered: 'Delivered',
-  cancelled: 'Cancelled',
-}
-const TONE_BG: Record<OrderRow['status'], string> = {
-  placed: 'bg-blue-100',
-  confirmed: 'bg-blue-100',
-  dispensed: 'bg-amber-100',
-  shipped: 'bg-amber-100',
-  delivered: 'bg-green-100',
-  cancelled: 'bg-red-100',
-}
-const TONE_FG: Record<OrderRow['status'], string> = {
-  placed: 'text-blue-700',
-  confirmed: 'text-blue-700',
-  dispensed: 'text-amber-800',
-  shipped: 'text-amber-800',
-  delivered: 'text-green-700',
-  cancelled: 'text-red-700',
-}
-
 export default function OrderDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
   const { regionCode: fallbackRegionCode } = useRegion()
@@ -51,6 +28,7 @@ export default function OrderDetailScreen() {
   const [order, setOrder] = useState<OrderRow | null>(null)
   const [address, setAddress] = useState<AddressRow | null>(null)
   const [items, setItems] = useState<OrderDetailItem[]>([])
+  const [events, setEvents] = useState<OrderEvent[]>([])
   const [regionCode, setRegionCode] = useState<RegionCode>('US')
   const [loading, setLoading] = useState(true)
 
@@ -65,7 +43,7 @@ export default function OrderDetailScreen() {
         return
       }
 
-      const [{ data: orderItems }, { data: addressRow }, { data: regionRow }] = await Promise.all([
+      const [{ data: orderItems }, { data: addressRow }, { data: regionRow }, { data: eventRows }] = await Promise.all([
         supabase.from('order_items').select('drug_id, quantity, unit_price_local').eq('order_id', orderRow.id),
         orderRow.address_id
           ? supabase.from('addresses').select('*').eq('id', orderRow.address_id).single()
@@ -73,6 +51,11 @@ export default function OrderDetailScreen() {
         orderRow.region_id
           ? supabase.from('regions').select('code').eq('id', orderRow.region_id).single()
           : Promise.resolve({ data: null as { code: string } | null }),
+        supabase
+          .from('order_events')
+          .select('id, status, note, created_at')
+          .eq('order_id', orderRow.id)
+          .order('created_at', { ascending: true }),
       ])
 
       const drugIds = [...new Set((orderItems ?? []).map(i => i.drug_id))]
@@ -97,6 +80,14 @@ export default function OrderDetailScreen() {
         setOrder(orderRow)
         setAddress(addressRow ?? null)
         setItems(detailItems)
+        setEvents(
+          (eventRows ?? []).map(e => ({
+            id: e.id,
+            status: e.status as OrderRow['status'],
+            note: e.note,
+            createdAt: e.created_at,
+          }))
+        )
         setRegionCode(
           regionRow?.code && isValidRegionCode(regionRow.code) ? regionRow.code : fallbackRegionCode
         )
@@ -134,14 +125,21 @@ export default function OrderDetailScreen() {
             <Text className="text-lg font-semibold text-gray-900">Order #{order.id.slice(0, 8)}</Text>
             <Text className="text-xs text-gray-500">Placed {new Date(order.placed_at).toLocaleString()}</Text>
           </View>
-          <View className={`rounded-full px-2 py-0.5 ${TONE_BG[order.status]}`}>
-            <Text className={`text-[11px] font-medium ${TONE_FG[order.status]}`}>
-              {STATUS_LABEL[order.status]}
+          <View className={`rounded-full px-2 py-0.5 ${ORDER_STATUS_TONE_BG[order.status]}`}>
+            <Text className={`text-[11px] font-medium ${ORDER_STATUS_TONE_FG[order.status]}`}>
+              {ORDER_STATUS_LABEL[order.status]}
             </Text>
           </View>
         </View>
 
-        <View className="mt-4 gap-2">
+        <View className="mt-4 border-t border-gray-100 pt-4">
+          <Text className="text-sm font-semibold text-gray-900">Order status</Text>
+          <View className="mt-3">
+            <OrderTimeline events={events} placedAt={order.placed_at} />
+          </View>
+        </View>
+
+        <View className="mt-4 gap-2 border-t border-gray-100 pt-4">
           {items.map(item => (
             <View key={item.drugId} className="flex-row items-center justify-between rounded-lg border border-gray-100 p-3">
               <View>
